@@ -53,3 +53,7 @@ not verify monitor layout, installed helpers or interaction in a live X session.
 Based on [suckless dwm](https://dwm.suckless.org/). The original authors and
 MIT/X Consortium terms remain in [LICENSE](LICENSE). See [dwm.1](dwm.1) for the
 upstream manual; [config.h](config.h) is authoritative for this fork's bindings.
+
+## Documentation
+
+- [Architecture (arc42, diagrams, ADRs)](docs/architecture/README.md)
