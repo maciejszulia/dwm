@@ -64,7 +64,7 @@
 
 /* enums */
 enum { CurNormal, CurResize, CurMove, CurLast }; /* cursor */
-enum { SchemeNorm, SchemeSel, SchemeWarn, SchemeDim, SchemeCaut }; /* color schemes */
+enum { SchemeNorm, SchemeSel, SchemeWarn, SchemeDim, SchemeCaut, SchemeSnow, SchemeRain, SchemeSun }; /* color schemes */
 enum { NetSupported, NetWMName, NetWMState, NetWMCheck,
        NetWMFullscreen, NetActiveWindow, NetWMWindowType,
        NetWMWindowTypeDialog, NetClientList, NetLast }; /* EWMH atoms */
@@ -152,6 +152,7 @@ static void applyrules(Client *c);
 static int applysizehints(Client *c, int *x, int *y, int *w, int *h, int interact);
 static void arrange(Monitor *m);
 static void arrangemon(Monitor *m);
+static int barrierrelease(unsigned int mask, double dx, double dy);
 static void attach(Client *c);
 static void attachstack(Client *c);
 static void buttonpress(XEvent *e);
@@ -849,7 +850,14 @@ expose(XEvent *e)
 		drawbar(m);
 }
 
-/* the pointer is fenced in by X11 barriers; holding MODKEY lets it through */
+/* Let deliberate flicks through while ordinary edge hits stay fenced. */
+int
+barrierrelease(unsigned int mask, double dx, double dy)
+{
+	return (mask & MODKEY) || dx <= -12 || dx >= 12 || dy <= -12 || dy >= 12;
+}
+
+/* the pointer is fenced in by X11 barriers; MODKEY or a hard flick releases it */
 void
 genericevent(XEvent *e)
 {
@@ -865,7 +873,7 @@ genericevent(XEvent *e)
 	/* the barrier event carries no modifier state, so ask for it */
 	if (cookie->evtype == XI_BarrierHit
 	&& XQueryPointer(dpy, root, &dw, &dw, &di, &di, &di, &di, &mask)
-	&& (mask & MODKEY))
+	&& barrierrelease(mask, b->dx, b->dy))
 		XIBarrierReleasePointer(dpy, b->deviceid, b->barrier, b->eventid);
 	XFreeEventData(dpy, cookie);
 }

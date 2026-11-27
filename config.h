@@ -15,6 +15,10 @@ static const char col_gray4[]       = "#eeeeee";
 static const char col_cyan[]        = "#005577";
 static const char col_dim[]         = "#6f6f6f";  /* labels, behind their values */
 static const char col_caut[]        = "#e5c07b";  /* limit running low */
+/* weather forecast on the bar; bytes 6-8 in the status. dwmblocks click signals start at 9 */
+static const char col_snow[]        = "#a8d8ff";
+static const char col_rain[]        = "#5c9dff";
+static const char col_sun[]         = "#ffd75f";
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
 	[SchemeNorm] = { col_gray4, col_gray1, col_gray2 },
@@ -22,6 +26,9 @@ static const char *colors[][3]      = {
 	[SchemeWarn] = { "#ff4444", col_gray1, col_gray2 },
 	[SchemeDim]  = { col_dim,   col_gray1, col_gray2 },
 	[SchemeCaut] = { col_caut,  col_gray1, col_gray2 },
+	[SchemeSnow] = { col_snow,  col_gray1, col_gray2 },
+	[SchemeRain] = { col_rain,  col_gray1, col_gray2 },
+	[SchemeSun]  = { col_sun,   col_gray1, col_gray2 },
 };
 
 /* tagging */
@@ -84,6 +91,7 @@ static const char *xfbriu[] = { "/home/ms/.local/bin/brightness-up", NULL };
 static const char *xfbrid[] = { "/home/ms/.local/bin/brightness-down", NULL };
 static const char *scrfull[] = { "/home/ms/.local/bin/screenshot-full", NULL };
 static const char *scrarea[] = { "/home/ms/.local/bin/screenshot-area", NULL };
+static const char *scrwin[]  = { "/home/ms/.local/bin/screenshot-window", NULL };
 static const char *cheatcmd[] = { "st", "-e", "/home/ms/.local/bin/sciaga", NULL };
 static const char *omxviewcmd[] = { "st", "-e", "/home/ms/.local/bin/omx-podglad", NULL };
 static const char *speechcmd[] = { "/home/ms/bin/speech-to-codex-record", "toggle", NULL };
@@ -107,6 +115,7 @@ static const Key keys[] = {
 	{ 0,                            XF86XK_MonBrightnessDown, spawn, {.v = xfbrid } },
 	{ 0,                            XK_Print,  spawn,          {.v = scrfull } },
 	{ ShiftMask,                    XK_Print,  spawn,          {.v = scrarea } },
+	{ Mod1Mask,                     XK_Print,  spawn,          {.v = scrwin } },
 	{ MODKEY,                       XK_F12,    spawn,          {.v = cheatcmd } },
 	{ MODKEY,                       XK_F9,     spawn,          {.v = omxviewcmd } },
 	{ MODKEY,                       XK_F11,    settile50,      {0} },
@@ -136,8 +145,8 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Down,   focusmon,       {.i = +1 } },
 	{ MODKEY,                       XK_Left,   focuscol,       {.i = 0 } },
 	{ MODKEY,                       XK_Right,  focuscol,       {.i = 1 } },
-	{ MODKEY,                       XK_Prior,  shiftview,      {.i = +1 } },
-	{ MODKEY,                       XK_Next,   shiftview,      {.i = -1 } },
+	{ MODKEY,                       XK_Prior,  shiftview,      {.i = -1 } },
+	{ MODKEY,                       XK_Next,   shiftview,      {.i = +1 } },
 	TAGKEYS(MODKEY,                 XK_1,                      0)
 	TAGKEYS(MODKEY,                 XK_2,                      1)
 	TAGKEYS(MODKEY,                 XK_3,                      2)
