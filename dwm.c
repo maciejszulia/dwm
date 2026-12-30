@@ -58,6 +58,7 @@
 #define HEIGHT(X)               ((X)->h + 2 * (X)->bw)
 #define MONFIELDS               7 /* longs saved per monitor by savemons() */
 #define TAGMASK                 ((1 << LENGTH(tags)) - 1)
+#define SUBTAG                  (LENGTH(tags) / 2)
 #define TEXTW(X)                (drw_fontset_getwidth(drw, (X)) + lrpad)
 #define STATUSSEP               '\037' /* dwmblocks: text before it shows on hover only */
 #define ISSTATUSSIG(c)          ((unsigned char)(c) > LENGTH(colors) && (unsigned char)(c) < STATUSSEP)
@@ -164,6 +165,8 @@ static void configure(Client *c);
 static void configurenotify(XEvent *e);
 static void configurerequest(XEvent *e);
 static Monitor *createmon(void);
+static void cycleview(const Arg *arg);
+static unsigned int defaulttags(Monitor *m);
 static void destroynotify(XEvent *e);
 static void detach(Client *c);
 static void detachstack(Client *c);
@@ -342,7 +345,7 @@ applyrules(Client *c)
 		XFree(ch.res_class);
 	if (ch.res_name)
 		XFree(ch.res_name);
-	c->tags = c->tags & TAGMASK ? c->tags & TAGMASK : c->mon->tagset[c->mon->seltags];
+	c->tags = c->tags & TAGMASK ? c->tags & TAGMASK : defaulttags(c->mon);
 }
 
 int
@@ -690,6 +693,34 @@ createmon(void)
 	m->lt[1] = &layouts[1 % LENGTH(layouts)];
 	strncpy(m->ltsymbol, layouts[0].symbol, sizeof m->ltsymbol);
 	return m;
+}
+
+/* Pressing a tag again walks N -> N and N.1 -> N.1 -> N, where N.1 is the tag
+ * SUBTAG places higher. The walk edits the shown tagset in place, as
+ * toggleview() does, so view(0) still returns to the tag seen before N. */
+void
+cycleview(const Arg *arg)
+{
+	unsigned int both = arg->ui | (arg->ui << SUBTAG & TAGMASK);
+	unsigned int *cur = &selmon->tagset[selmon->seltags];
+
+	if (*cur & ~both) {
+		view(arg);
+		return;
+	}
+	*cur = *cur == arg->ui ? both : *cur == both ? both & ~arg->ui : arg->ui;
+	focus(NULL);
+	arrange(selmon);
+}
+
+/* A window that arrives while N and N.1 are both shown belongs to N alone,
+ * otherwise it would stay on screen in either layer. */
+unsigned int
+defaulttags(Monitor *m)
+{
+	unsigned int shown = m->tagset[m->seltags], base = shown & (TAGMASK >> SUBTAG);
+
+	return base && !(base & (base - 1)) && shown == (base | base << SUBTAG) ? base : shown;
 }
 
 void
@@ -1690,7 +1721,7 @@ sendmon(Client *c, Monitor *m)
 	detach(c);
 	detachstack(c);
 	c->mon = m;
-	c->tags = m->tagset[m->seltags]; /* assign tags of target monitor */
+	c->tags = defaulttags(m); /* assign tags of target monitor */
 	attach(c);
 	attachstack(c);
 	if (c->isfullscreen)

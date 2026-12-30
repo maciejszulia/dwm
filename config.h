@@ -33,7 +33,7 @@ static const char *colors[][3]      = {
 
 /* tagging */
 static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9",
-                              "10", "11", "12", "13", "14", "15", "16", "17", "18" };
+                              "1.1", "2.1", "3.1", "4.1", "5.1", "6.1", "7.1", "8.1", "9.1" };
 
 static const Rule rules[] = {
 	/* xprop(1):
@@ -65,7 +65,7 @@ static const Layout layouts[] = {
 /* key definitions */
 #define MODKEY Mod4Mask
 #define TAGKEYS(MOD,KEY,TAG) \
-	{ MOD,                          KEY,      view,           {.ui = 1 << TAG} }, \
+	{ MOD,                          KEY,      cycleview,      {.ui = 1 << TAG} }, \
 	{ MOD|ControlMask,              KEY,      toggleview,     {.ui = 1 << TAG} }, \
 	{ MOD|ShiftMask,                KEY,      tag,            {.ui = 1 << TAG} }, \
 	{ MOD|ControlMask|ShiftMask,    KEY,      toggletag,      {.ui = 1 << TAG} },
