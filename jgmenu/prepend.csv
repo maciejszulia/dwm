@@ -1,0 +1,6 @@
+@rect,,8,5,238,24,0,left,top,#050505 100,#212121 100,
+@search,,14,5,226,24,0,left,top,#eeeeee 100,#212121 100,Type to search
+Terminal,st -g 120x36,utilities-terminal
+Chromium,chromium,chromium
+Files,pcmanfm,system-file-manager
+^sep()

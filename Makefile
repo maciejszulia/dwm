@@ -12,6 +12,7 @@ all: dwm
 	${CC} -c ${CFLAGS} $<
 
 ${OBJ}: config.h config.mk
+dwm.o: win98.c
 
 config.h:
 	cp config.def.h $@

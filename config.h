@@ -2,11 +2,15 @@
 
 /* appearance */
 static const unsigned int borderpx  = 1;        /* border pixel of windows */
-static const unsigned int snap      = 32;       /* snap pixel */
+static const unsigned int snap      = 12;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
 static const int barheightpx        = 5;        /* pixels added above+below bar text */
 static const char *fonts[]          = { "JetBrainsMono Nerd Font:size=11" };
+static const int framepx            = 5;        /* bevelled edge around a window */
+static const int taskw              = 220;      /* widest taskbar button */
+static const char *titlefonts[]     = { "DejaVu Sans Condensed:bold:size=10" };
+static const char *taskfonts[]      = { "DejaVu Sans Condensed:size=10" };
 static const char dmenufont[]       = "JetBrainsMono Nerd Font:size=11";
 static const char col_gray1[]       = "#222222";
 static const char col_gray2[]       = "#444444";
@@ -29,6 +33,16 @@ static const char *colors[][3]      = {
 	[SchemeSnow] = { col_snow,  col_gray1, col_gray2 },
 	[SchemeRain] = { col_rain,  col_gray1, col_gray2 },
 	[SchemeSun]  = { col_sun,   col_gray1, col_gray2 },
+};
+
+/* Windows 98 shapes in the colors of the bar */
+static const char *w98colors[WLast] = {
+	[WFace]   = "#363636", [WLight] = "#4a4a4a", [WHilite] = "#848484",
+	[WShadow] = "#212121", [WDark]  = "#050505",
+	[WText]   = "#eeeeee", [WDim]   = "#a0a0a0", [WUrg]    = "#ffd75f",
+	[WActA]   = "#005577", [WActB]  = "#1f86ac", /* title of the active window, left to right */
+	[WInA]    = "#3c3c3c", [WInB]   = "#585858",
+	[WFlag1]  = "#d9593d", [WFlag2] = "#6fae3f", [WFlag3]  = "#3f87c9", [WFlag4] = "#e5c07b",
 };
 
 /* tagging */
@@ -95,7 +109,11 @@ static const char *scrwin[]  = { "/home/ms/.local/bin/screenshot-window", NULL }
 static const char *cheatcmd[] = { "st", "-e", "/home/ms/.local/bin/sciaga", NULL };
 static const char *omxviewcmd[] = { "st", "-e", "/home/ms/.local/bin/omx-podglad", NULL };
 static const char *speechcmd[] = { "/home/ms/bin/speech-to-codex-record", "toggle", NULL };
-static const char *termcmd[]  = { "st", NULL };
+static const char *termcmd[]  = { "st", "-g", "120x36", NULL };
+static const char *startcmd[] = { "jgmenu_run", NULL };
+static const char *lockcmd[]  = { "slock", NULL };
+static const char *filescmd[] = { "pcmanfm", NULL };
+static const char *topcmd[]   = { "st", "-g", "140x44", "-e", "btop", NULL };
 
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
@@ -124,9 +142,9 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
 	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } },
 	{ MODKEY,                       XK_i,      incnmaster,     {.i = +1 } },
-	{ MODKEY,                       XK_d,      incnmaster,     {.i = -1 } },
+	{ MODKEY,                       XK_d,      showdesktop,    {.i = -1 } },
 	{ MODKEY,                       XK_h,      setmfact,       {.f = -0.05} },
-	{ MODKEY,                       XK_l,      setmfact,       {.f = +0.05} },
+	{ MODKEY,                       XK_l,      lockscreen,     {.f = +0.05} },
 	{ MODKEY,                       XK_Return, zoom,           {0} },
 	{ MODKEY,                       XK_Tab,    view,           {0} },
 	{ MODKEY|ShiftMask,             XK_c,      killclient,     {0} },
@@ -141,10 +159,24 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_period, focusmon,       {.i = +1 } },
 	{ MODKEY|ShiftMask,             XK_comma,  tagmon,         {.i = -1 } },
 	{ MODKEY|ShiftMask,             XK_period, tagmon,         {.i = +1 } },
-	{ MODKEY,                       XK_Up,     focusmon,       {.i = -1 } },
-	{ MODKEY,                       XK_Down,   focusmon,       {.i = +1 } },
-	{ MODKEY,                       XK_Left,   focuscol,       {.i = 0 } },
-	{ MODKEY,                       XK_Right,  focuscol,       {.i = 1 } },
+	/* Windows 10. Mod alone opens the start menu, see keyrelease(). Mod+d, Mod+l and
+	 * Mod+arrows keep their dwm meaning while the windows are tiled */
+	{ Mod1Mask,                     XK_Tab,    alttab,         {.i = +1 } },
+	{ Mod1Mask|ShiftMask,           XK_Tab,    alttab,         {.i = -1 } },
+	{ Mod1Mask,                     XK_F4,     killclient,     {0} },
+	{ MODKEY,                       XK_Left,   snapkey,        {.i = 0 } },
+	{ MODKEY,                       XK_Right,  snapkey,        {.i = 1 } },
+	{ MODKEY,                       XK_Up,     snapkey,        {.i = 2 } },
+	{ MODKEY,                       XK_Down,   snapkey,        {.i = 3 } },
+	{ MODKEY|ShiftMask,             XK_Left,   movemon,        {.i = -1 } },
+	{ MODKEY|ShiftMask,             XK_Right,  movemon,        {.i = +1 } },
+	{ MODKEY|ControlMask,           XK_Left,   shiftdesk,      {.i = -1 } },
+	{ MODKEY|ControlMask,           XK_Right,  shiftdesk,      {.i = +1 } },
+	{ MODKEY|ControlMask,           XK_d,      newdesk,        {0} },
+	{ MODKEY,                       XK_e,      spawn,          {.v = filescmd } },
+	{ MODKEY,                       XK_r,      spawn,          {.v = dmenucmd } },
+	{ MODKEY|ShiftMask,             XK_s,      spawn,          {.v = scrarea } },
+	{ ControlMask|ShiftMask,        XK_Escape, spawn,          {.v = topcmd } },
 	{ MODKEY,                       XK_Prior,  shiftview,      {.i = -1 } },
 	{ MODKEY,                       XK_Next,   shiftview,      {.i = +1 } },
 	TAGKEYS(MODKEY,                 XK_1,                      0)

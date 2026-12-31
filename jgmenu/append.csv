@@ -1,0 +1,11 @@
+^sep()
+Lock,slock,system-lock-screen
+Log out,^checkout(logout),system-log-out
+Restart,^checkout(reboot),view-refresh
+Shut down,^checkout(poweroff),system-shutdown
+^tag(logout)
+Yes: log out and close every window,pkill -TERM -x dwm,system-log-out
+^tag(reboot)
+Yes: restart now,loginctl reboot,view-refresh
+^tag(poweroff)
+Yes: shut down now,loginctl poweroff,system-shutdown
