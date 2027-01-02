@@ -35,3 +35,5 @@ Sesja X uruchamia dwm wpisem `exec dwm` w `.xinitrc`. Program, który wypisuje s
 ## Upstream i licencja
 
 Fork bazuje na [suckless dwm](https://dwm.suckless.org/). Pierwotni autorzy i warunki licencji MIT/X Consortium są w [LICENSE](LICENSE). Podręcznik upstreamu to [dwm.1](dwm.1); o skrótach tego forka rozstrzyga [config.h](config.h).
+
+Wsparcie projektu (dobrowolne): [adresy portfeli](https://maciejszulia.github.io/wallets/).
